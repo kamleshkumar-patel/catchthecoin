@@ -114,7 +114,8 @@ class CatchTheCoinGame {
 
         // Handle page visibility change
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden && this.state === this.STATE_PLAYING) {
+            if (document.hidden) {
+                this.clearMovementInput();
                 this.pauseGame();
             }
         });
@@ -141,7 +142,15 @@ class CatchTheCoinGame {
         this.ctx.imageSmoothingQuality = 'high';
     }
 
+    clearMovementInput() {
+        this.keys.left = false;
+        this.keys.right = false;
+        this.pointerTargetX = null;
+        this.isPointerControlling = false;
+    }
+
     setupInputListeners() {
+        window.addEventListener('blur', () => this.clearMovementInput());
         window.addEventListener('keydown', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
                 this.keys.left = true;
@@ -152,6 +161,7 @@ class CatchTheCoinGame {
                 this.isPointerControlling = false;
                 e.preventDefault();
             } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                if (e.repeat) return;
                 if (this.state === this.STATE_PLAYING) {
                     this.pauseGame();
                 } else if (this.state === this.STATE_PAUSED) {
@@ -205,9 +215,11 @@ class CatchTheCoinGame {
                 };
                 btn.addEventListener('pointerdown', press);
                 btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointercancel', release);
                 btn.addEventListener('pointerleave', release);
                 btn.addEventListener('touchstart', press, { passive: false });
                 btn.addEventListener('touchend', release, { passive: false });
+                btn.addEventListener('touchcancel', release);
             };
             bindTouch(leftTouchBtn, 'left');
             bindTouch(rightTouchBtn, 'right');
@@ -217,16 +229,7 @@ class CatchTheCoinGame {
     setupUIListeners() {
         const bindButton = (el, action) => {
             if (!el) return;
-            const handler = (e) => {
-                if (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-                action();
-            };
-            el.addEventListener('click', handler);
-            el.addEventListener('pointerdown', handler);
-            el.addEventListener('touchend', handler);
+            el.addEventListener('click', action);
         };
 
         // Play button
@@ -304,8 +307,7 @@ class CatchTheCoinGame {
         this.player.tilt = 0;
         this.player.squashX = 1;
         this.player.squashY = 1;
-        this.pointerTargetX = null;
-        this.isPointerControlling = false;
+        this.clearMovementInput();
 
         if (window.particleSystem) window.particleSystem.clear();
 
@@ -315,6 +317,7 @@ class CatchTheCoinGame {
         if (this.hud) this.hud.classList.remove('hidden');
 
         this.updateHUD();
+        this.lastTime = performance.now();
         this.state = this.STATE_PLAYING;
     }
 
@@ -441,12 +444,12 @@ class CatchTheCoinGame {
         this.totalCoinsSpawned++;
     }
 
-    update(dt) {
+    update(dt, elapsed = dt) {
         if (window.particleSystem) window.particleSystem.update(dt, this.virtualWidth);
 
         if (this.state !== this.STATE_PLAYING) return;
 
-        this.timeRemaining -= dt;
+        this.timeRemaining -= elapsed;
         if (this.timeRemaining <= 0) {
             this.timeRemaining = 0;
             this.updateHUD();
@@ -1004,10 +1007,10 @@ class CatchTheCoinGame {
     }
 
     gameLoop(timestamp) {
-        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
+        const elapsed = Math.max(0, (timestamp - this.lastTime) / 1000);
         this.lastTime = timestamp;
 
-        this.update(dt);
+        this.update(Math.min(elapsed, 0.1), elapsed);
         this.render();
 
         requestAnimationFrame((t) => this.gameLoop(t));

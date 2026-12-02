@@ -218,6 +218,11 @@ body::before {
     transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
+#gameHud.hidden,
+.new-high-badge.hidden {
+    display: none;
+}
+
 .game-screen.hidden {
     opacity: 0;
     visibility: hidden;
