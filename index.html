@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CATCH THE COIN 🪙 - Arcade Browser Game</title>
+    <!-- Google Fonts: Fredoka for cheerful, polished arcade typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Main Game Container -->
+    <div id="gameContainer">
+
+        <!-- Heads-Up Display (HUD) -->
+        <header id="gameHud" class="hidden">
+            <div class="hud-pill" id="hudScorePill">
+                <span class="icon">🪙</span>
+                <span class="value" id="hudScore">0</span>
+            </div>
+
+            <div class="hud-pill" id="hudTimerPill">
+                <span class="icon">⏱️</span>
+                <span class="value" id="hudTimer">60s</span>
+            </div>
+
+            <div class="hud-pill" id="hudHighScorePill">
+                <span class="icon">🏆</span>
+                <span class="value" id="hudHighScore">0</span>
+            </div>
+
+            <div id="hudComboBadge">COMBO x2!</div>
+        </header>
+
+        <!-- Global Mute / Unmute Button -->
+        <button id="muteToggleBtn" aria-label="Toggle Sound">
+            <span class="icon">🔊</span>
+            <span class="label">Sound</span>
+        </button>
+
+        <!-- HTML5 Canvas Rendering Surface -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- On-Screen Virtual Controls for Touch / Mobile Screens -->
+        <div id="mobileControls">
+            <button class="touch-btn" id="touchBtnLeft" aria-label="Move Left">◀</button>
+            <button class="touch-btn" id="touchBtnRight" aria-label="Move Right">▶</button>
+        </div>
+
+        <!-- 1. START SCREEN -->
+        <section id="startScreen" class="game-screen">
+            <div class="modal-card">
+                <div class="game-title-wrap">
+                    <h1 class="game-title">CATCH THE COIN 🪙</h1>
+                    <p class="title-subtext">60-Second Arcade Frenzy</p>
+                </div>
+
+                <div class="character-preview" aria-hidden="true">
+                    🐻🧺
+                </div>
+
+                <div class="instructions-box">
+                    <p>Catch falling gold coins with your basket!</p>
+                    <p>Move with <span class="keys-badge">◀ ▶</span> or <span class="keys-badge">A / D</span></p>
+                    <p>Also supports <strong>Mouse Drag</strong> &amp; <strong>Touch</strong></p>
+                </div>
+
+                <button class="btn-arcade btn-primary" id="playButton" onclick="window.startCatchTheCoinGame ? window.startCatchTheCoinGame() : (window.game && window.game.startGame())">
+                    PLAY NOW ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. GAME OVER SCREEN -->
+        <section id="gameOverScreen" class="game-screen hidden">
+            <div class="modal-card">
+                <h2 class="game-over-title">TIME'S UP! ⏰</h2>
+                <div id="newHighScoreBadge" class="new-high-badge hidden">🎉 NEW HIGH SCORE! 🎉</div>
+
+                <div class="score-stats-grid">
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Final Score</div>
+                        <div class="stat-value" id="finalScoreDisplay">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">High Score</div>
+                        <div class="stat-value" id="finalHighScoreDisplay">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Coins Caught</div>
+                        <div class="stat-value" id="finalCoinsCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Max Combo</div>
+                        <div class="stat-value" id="finalMaxCombo">x0</div>
+                    </div>
+                </div>
+
+                <button class="btn-arcade btn-restart" id="playAgainButton" onclick="window.startCatchTheCoinGame ? window.startCatchTheCoinGame() : (window.game && window.game.startGame())">
+                    PLAY AGAIN 🔄
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. PAUSE SCREEN -->
+        <section id="pauseScreen" class="game-screen hidden">
+            <div class="modal-card">
+                <h2 class="game-title">PAUSED ⏸️</h2>
+                <p class="title-subtext" style="margin-bottom: 24px;">Catch your breath!</p>
+
+                <button class="btn-arcade btn-primary" id="resumeButton">
+                    RESUME ▶
+                </button>
+                <button class="btn-arcade btn-secondary" id="pauseRestartButton">
+                    RESTART 🔄
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modular Game Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
